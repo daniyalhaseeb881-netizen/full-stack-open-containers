@@ -1,0 +1,8 @@
+docker start -i objective_almeida
+ls /usr/src/app
+apt-get update
+apt-get -y install nano
+nano /usr/src/app/index.js
+# Wrote: console.log('Hello World')
+cat /usr/src/app/index.js
+exit
