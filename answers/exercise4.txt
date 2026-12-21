@@ -1,0 +1,10 @@
+docker start -i objective_almeida
+apt-get update
+apt-get -y install curl
+curl -sL https://deb.nodesource.com/setup_22.x | bash
+apt-get -y install nodejs
+node -v
+v22.24.0
+node /usr/src/app/index.js
+Hello World
+exit
