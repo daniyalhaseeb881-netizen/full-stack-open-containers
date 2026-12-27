@@ -62,3 +62,6 @@ typings/
 
 # MongoDB local data
 mongo_data/
+
+# Redis local data
+redis_data/
