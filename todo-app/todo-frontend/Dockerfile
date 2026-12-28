@@ -1,4 +1,4 @@
-FROM node:22
+FROM node:22 AS build-stage
 
 WORKDIR /usr/src/app
 
@@ -12,6 +12,6 @@ ENV VITE_BACKEND_URL=http://localhost:3000
 
 RUN npm run build
 
-RUN npm install -g serve
+FROM nginx:alpine
 
-CMD ["serve", "dist"]
+COPY --from=build-stage /usr/src/app/dist /usr/share/nginx/html
