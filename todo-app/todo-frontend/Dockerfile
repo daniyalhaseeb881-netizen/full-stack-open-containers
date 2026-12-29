@@ -8,6 +8,8 @@ RUN npm ci
 
 COPY . .
 
+RUN npm test
+
 ENV VITE_BACKEND_URL=http://localhost:3000
 
 RUN npm run build
