@@ -1,0 +1,47 @@
+services:
+  frontend:
+    image: my-app-frontend-dev
+    build:
+      context: ./frontend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules
+    environment:
+      - VITE_BACKEND_URL=/api
+    container_name: my-app-frontend-dev
+
+  backend:
+    image: my-app-backend-dev
+    build:
+      context: ./backend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/myapp
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    container_name: my-app-backend-dev
+
+  mongo:
+    image: mongo
+    volumes:
+      - mongo_data:/data/db
+    container_name: my-app-mongo-dev
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    depends_on:
+      - frontend
+      - backend
+    container_name: my-app-proxy-dev
+
+volumes:
+  mongo_data:
