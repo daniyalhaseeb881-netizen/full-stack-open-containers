@@ -1,6 +1,6 @@
 services:
   app:
-    image: todo-front-prod
+    image: todo-front
     build:
       context: ./todo-frontend
       dockerfile: Dockerfile
@@ -8,8 +8,8 @@ services:
         VITE_BACKEND_URL: http://localhost:8080/api
     container_name: todo-front-prod
 
-  server:
-    image: todo-backend-prod
+  backend:
+    image: todo-backend
     build:
       context: ./todo-backend
       dockerfile: Dockerfile
@@ -19,6 +19,7 @@ services:
     depends_on:
       - mongo
       - redis
+    restart: unless-stopped
     container_name: todo-backend-prod
 
   mongo:
@@ -28,13 +29,13 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: example
     volumes:
       - ./todo-backend/mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
-      - ./todo-backend/mongo_data:/data/db
+      - mongo_data:/data/db
 
   redis:
     image: redis
     command: ['redis-server', '--appendonly', 'yes']
     volumes:
-      - ./todo-backend/redis_data:/data
+      - redis_data:/data
 
   nginx:
     image: nginx:alpine
@@ -45,4 +46,8 @@ services:
     container_name: reverse-proxy
     depends_on:
       - app
-      - server
+      - backend
+
+volumes:
+  mongo_data:
+  redis_data:
