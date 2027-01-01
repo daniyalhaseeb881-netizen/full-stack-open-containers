@@ -12,16 +12,24 @@ if (!REDIS_URL) {
   set = redisIsDisabled
   get = redisIsDisabled
 } else {
-  let client = redis.createClient({
+  const client = redis.createClient({
     url: REDIS_URL
   })
 
   client.on('error', (err) => console.log('Redis Client Error', err))
-  
-  client.connect().then(() => {
-    console.log('Connected to Redis')
-  })
-    
+
+  const connectRedis = () => {
+    if (client.isOpen) return
+    client.connect()
+      .then(() => console.log('Connected to Redis'))
+      .catch((err) => {
+        console.error('Redis connection failed, retrying in 2s...', err.message)
+        setTimeout(connectRedis, 2000)
+      })
+  }
+
+  connectRedis()
+
   get = (...args) => client.get(...args)
   set = (...args) => client.set(...args)
 }
